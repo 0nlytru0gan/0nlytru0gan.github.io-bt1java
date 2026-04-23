@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Sinh Viên</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-container, .list-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-container h2, .list-container h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.95em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-add {
+            background: #667eea;
+            color: white;
+            grid-column: 1 / -1;
+        }
+
+        .btn-add:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-reset {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-reset:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-delete {
+            background: #ff6b6b;
+            color: white;
+            padding: 8px 12px;
+            font-size: 0.85em;
+        }
+
+        .btn-delete:hover {
+            background: #ff5252;
+        }
+
+        .btn-edit {
+            background: #4ecdc4;
+            color: white;
+            padding: 8px 12px;
+            font-size: 0.85em;
+        }
+
+        .btn-edit:hover {
+            background: #45b8af;
+        }
+
+        .student-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .student-item:hover {
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transform: translateX(5px);
+        }
+
+        .student-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 0.9em;
+        }
+
+        .info-field {
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .info-label {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.85em;
+            text-transform: uppercase;
+        }
+
+        .info-value {
+            color: #333;
+            margin-top: 3px;
+            word-break: break-word;
+        }
+
+        .student-actions {
+            display: flex;
+            gap: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        .student-actions button {
+            flex: 1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .student-info {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Quản Lý Sinh Viên</h1>
+            <p class="subtitle">Hệ thống quản lý thông tin sinh viên hiện đại</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Form Nhập Thông Tin -->
+            <div class="form-container">
+                <h2>📝 Nhập Thông Tin</h2>
+                <div id="alertForm"></div>
+
+                <form id="studentForm">
+                    <div class="form-group">
+                        <label for="maSV">Mã Sinh Viên *</label>
+                        <input type="text" id="maSV" placeholder="VD: SV001" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="hoTen">Họ và Tên *</label>
+                        <input type="text" id="hoTen" placeholder="VD: Nguyễn Văn A" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ngaySinh">Ngày Sinh *</label>
+                        <input type="date" id="ngaySinh" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lop">Lớp Học *</label>
+                        <input type="text" id="lop" placeholder="VD: IT001" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gpa">Điểm GPA *</label>
+                        <input type="number" id="gpa" placeholder="VD: 3.5" min="0" max="4" step="0.1" required>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn-reset" id="btnReset">Làm Mới</button>
+                        <button type="submit" class="btn-add" id="btnSubmit">Thêm Sinh Viên</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Danh Sách Sinh Viên -->
+            <div class="list-container">
+                <h2>👥 Danh Sách Sinh Viên</h2>
+                
+                <div class="stats" id="stats">
+                    <div class="stat-box">
+                        <div class="stat-number" id="totalStudents">0</div>
+                        <div class="stat-label">Tổng SV</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="avgGPA">0</div>
+                        <div class="stat-label">GPA Trung Bình</div>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 Tìm kiếm theo tên hoặc mã SV...">
+                </div>
+
+                <div id="studentList">
+                    <div class="empty-state">
+                        <p>Chưa có sinh viên nào</p>
+                        <p style="font-size: 0.9em; margin-top: 10px;">Thêm sinh viên để bắt đầu</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class Student {
+            constructor(maSV, hoTen, ngaySinh, lop, gpa) {
+                this.maSV = maSV;
+                this.hoTen = hoTen;
+                this.ngaySinh = ngaySinh;
+                this.lop = lop;
+                this.gpa = parseFloat(gpa);
+                this.id = Date.now();
+            }
+
+            updateInfo(hoTen, ngaySinh, lop, gpa) {
+                this.hoTen = hoTen;
+                this.ngaySinh = ngaySinh;
+                this.lop = lop;
+                this.gpa = parseFloat(gpa);
+            }
+
+            getInfo() {
+                return {
+                    maSV: this.maSV,
+                    hoTen: this.hoTen,
+                    ngaySinh: this.ngaySinh,
+                    lop: this.lop,
+                    gpa: this.gpa
+                };
+            }
+        }
+
+        class StudentManager {
+            constructor() {
+                this.students = [];
+                this.loadFromStorage();
+            }
+
+            addStudent(student) {
+                const exists = this.students.some(s => s.maSV === student.maSV);
+                if (exists) {
+                    return { success: false, message: 'Mã SV đã tồn tại!' };
+                }
+                this.students.push(student);
+                this.saveToStorage();
+                return { success: true, message: 'Thêm sinh viên thành công!' };
+            }
+
+            deleteStudent(id) {
+                this.students = this.students.filter(s => s.id !== id);
+                this.saveToStorage();
+            }
+
+            updateStudent(id, hoTen, ngaySinh, lop, gpa) {
+                const student = this.students.find(s => s.id === id);
+                if (student) {
+                    student.updateInfo(hoTen, ngaySinh, lop, gpa);
+                    this.saveToStorage();
+                    return true;
+                }
+                return false;
+            }
+
+            getStudents() {
+                return this.students;
+            }
+
+            searchStudents(keyword) {
+                return this.students.filter(s =>
+                    s.hoTen.toLowerCase().includes(keyword.toLowerCase()) ||
+                    s.maSV.toLowerCase().includes(keyword.toLowerCase())
+                );
+            }
+
+            getAverageGPA() {
+                if (this.students.length === 0) return 0;
+                const total = this.students.reduce((sum, s) => sum + s.gpa, 0);
+                return (total / this.students.length).toFixed(2);
+            }
+
+            saveToStorage() {
+                localStorage.setItem('students', JSON.stringify(this.students));
+            }
+
+            loadFromStorage() {
+                const data = localStorage.getItem('students');
+                if (data) {
+                    this.students = JSON.parse(data);
+                }
+            }
+        }
+
+        // Khởi tạo
+        const manager = new StudentManager();
+        let editingId = null;
+
+        // DOM Elements
+        const form = document.getElementById('studentForm');
+        const maSVInput = document.getElementById('maSV');
+        const hoTenInput = document.getElementById('hoTen');
+        const ngaySinhInput = document.getElementById('ngaySinh');
+        const lopInput = document.getElementById('lop');
+        const gpaInput = document.getElementById('gpa');
+        const btnSubmit = document.getElementById('btnSubmit');
+        const btnReset = document.getElementById('btnReset');
+        const studentList = document.getElementById('studentList');
+        const searchInput = document.getElementById('searchInput');
+        const alertForm = document.getElementById('alertForm');
+
+        // Event Listeners
+        form.addEventListener('submit', handleSubmit);
+        btnReset.addEventListener('click', resetForm);
+        searchInput.addEventListener('input', handleSearch);
+
+        function handleSubmit(e) {
+            e.preventDefault();
+
+            const maSV = maSVInput.value.trim();
+            const hoTen = hoTenInput.value.trim();
+            const ngaySinh = ngaySinhInput.value;
+            const lop = lopInput.value.trim();
+            const gpa = gpaInput.value;
+
+            if (!maSV || !hoTen || !ngaySinh || !lop || !gpa) {
+                showAlert('Vui lòng điền đầy đủ thông tin!', 'error');
+                return;
+            }
+
+            if (gpa < 0 || gpa > 4) {
+                showAlert('GPA phải từ 0 đến 4!', 'error');
+                return;
+            }
+
+            if (editingId) {
+                manager.updateStudent(editingId, hoTen, ngaySinh, lop, gpa);
+                showAlert('Cập nhập thông tin thành công!', 'success');
+                editingId = null;
+                btnSubmit.textContent = 'Thêm Sinh Viên';
+            } else {
+                const student = new Student(maSV, hoTen, ngaySinh, lop, gpa);
+                const result = manager.addStudent(student);
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                } else {
+                    showAlert(result.message, 'error');
+                    return;
+                }
+            }
+
+            resetForm();
+            renderStudents();
+            updateStats();
+        }
+
+        function resetForm() {
+            form.reset();
+            editingId = null;
+            btnSubmit.textContent = 'Thêm Sinh Viên';
+            maSVInput.disabled = false;
+        }
+
+        function handleSearch(e) {
+            const keyword = e.target.value;
+            if (keyword.trim() === '') {
+                renderStudents(manager.getStudents());
+            } else {
+                renderStudents(manager.searchStudents(keyword));
+            }
+        }
+
+        function renderStudents(students = manager.getStudents()) {
+            if (students.length === 0) {
+                studentList.innerHTML = `
+                    <div class="empty-state">
+                        <p>Chưa có sinh viên nào</p>
+                        <p style="font-size: 0.9em; margin-top: 10px;">Thêm sinh viên để bắt đầu</p>
+                    </div>
+                `;
+                return;
+            }
+
+            studentList.innerHTML = students.map(student => `
+                <div class="student-item">
+                    <div class="student-info">
+                        <div class="info-field">
+                            <div class="info-label">Mã SV</div>
+                            <div class="info-value">${student.maSV}</div>
+                        </div>
+                        <div class="info-field">
+                            <div class="info-label">Họ Tên</div>
+                            <div class="info-value">${student.hoTen}</div>
+                        </div>
+                        <div class="info-field">
+                            <div class="info-label">Ngày Sinh</div>
+                            <div class="info-value">${formatDate(student.ngaySinh)}</div>
+                        </div>
+                        <div class="info-field">
+                            <div class="info-label">Lớp</div>
+                            <div class="info-value">${student.lop}</div>
+                        </div>
+                        <div class="info-field">
+                            <div class="info-label">GPA</div>
+                            <div class="info-value">${student.gpa.toFixed(2)}</div>
+                        </div>
+                    </div>
+                    <div class="student-actions">
+                        <button class="btn-edit" onclick="editStudent(${student.id})">✏️ Sửa</button>
+                        <button class="btn-delete" onclick="deleteStudent(${student.id})">🗑️ Xóa</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function editStudent(id) {
+            const student = manager.getStudents().find(s => s.id === id);
+            if (student) {
+                maSVInput.value = student.maSV;
+                hoTenInput.value = student.hoTen;
+                ngaySinhInput.value = student.ngaySinh;
+                lopInput.value = student.lop;
+                gpaInput.value = student.gpa;
+                editingId = id;
+                maSVInput.disabled = true;
+                btnSubmit.textContent = 'Cập Nhập';
+                maSVInput.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function deleteStudent(id) {
+            if (confirm('Bạn chắc chắn muốn xóa sinh viên này?')) {
+                manager.deleteStudent(id);
+                renderStudents();
+                updateStats();
+                showAlert('Xóa sinh viên thành công!', 'success');
+            }
+        }
+
+        function updateStats() {
+            const total = manager.getStudents().length;
+            const avgGPA = manager.getAverageGPA();
+            document.getElementById('totalStudents').textContent = total;
+            document.getElementById('avgGPA').textContent = avgGPA;
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+            return new Date(dateString).toLocaleDateString('vi-VN', options);
+        }
+
+        function showAlert(message, type) {
+            alertForm.className = `alert ${type}`;
+            alertForm.textContent = message;
+            setTimeout(() => {
+                alertForm.className = 'alert';
+            }, 3000);
+        }
+
+        // Khởi tạo trang
+        renderStudents();
+        updateStats();
+    </script>
+</body>
+</html>
